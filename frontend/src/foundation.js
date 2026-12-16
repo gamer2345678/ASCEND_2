@@ -1,10 +1,13 @@
 import { createContext, useContext, useState } from 'react';
 import { Platform, Pressable, Text, useColorScheme } from 'react-native';
-import { File, Paths } from 'expo-file-system';
 import { usesDarkPalette } from './navigation.mjs';
 
 export const modes = ['System', 'Light', 'Dark'];
-const preference = new File(Paths.document, 'appearance.txt');
+function appearanceFile() {
+  const { File, Paths } = require('expo-file-system');
+  return new File(Paths.document, 'appearance.txt');
+}
+
 const Appearance = createContext(null);
 const palettes = {
   light: { canvas: '#F7F7F5', surface: '#FFFFFF', text: '#17171B', secondary: '#575761', line: '#DDDEE2', accent: '#7C3AED' },
@@ -16,6 +19,7 @@ export function ThemeProvider({ children }) {
   const system = useColorScheme();
   const [mode, setMode] = useState(() => {
     try {
+      const preference = appearanceFile();
       const saved = preference.exists && preference.textSync();
       return modes.includes(saved) ? saved : 'System';
     } catch { return 'System'; }
@@ -25,7 +29,7 @@ export function ThemeProvider({ children }) {
   function select(next) {
     setMode(next);
     try {
-      preference.write(next);
+      appearanceFile().write(next);
       setError('');
     } catch { setError('Appearance changed for this session. Saving failed.'); }
   }
