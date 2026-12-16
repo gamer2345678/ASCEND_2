@@ -3,7 +3,8 @@ import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from 'rea
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Action, Label, layout, useTheme } from './foundation';
 import { blank, days, equipment, goals, history, titles, toggle, validate } from './onboarding.mjs';
-import { loadDraft, saveDraft } from './onboardingStorage';
+import { loadDraft } from './onboardingStorage';
+import { usePreferences } from './Preferences';
 
 function Choices({ title, options, selected, onSelect, multiple }) {
   const { colors } = useTheme();
@@ -36,19 +37,20 @@ function read() {
 
 export default function OnboardingGate({ children }) {
   const { colors } = useTheme();
-  const [draft, setDraft] = useState(read);
+  const { saved, save } = usePreferences();
+  const [draft, setDraft] = useState(saved);
   const [error, setError] = useState('');
   function persist(next) {
     try {
-      saveDraft(next);
+      save(next);
       setDraft(next);
       setError('');
     } catch { setError('Could not save on this device. Please try again.'); }
   }
-  if (draft?.complete) return children;
+  if (saved?.complete || draft?.complete) return children;
   if (!draft) return <SafeAreaView style={{ flex: 1, padding: layout.inset, backgroundColor: colors.canvas }}>
     <Label heading>Setup could not be opened</Label>
-    <Action onPress={() => setDraft(read())}><Label>Retry</Label></Action>
+    <Action onPress={() => { const next = read(); if (next) persist(next); }}><Label>Retry</Label></Action>
     <Action onPress={() => persist({ ...blank })}><Label>Replace saved setup and start again</Label></Action>
     {!!error && <Label accessibilityRole="alert">{error}</Label>}
   </SafeAreaView>;
@@ -63,6 +65,31 @@ export default function OnboardingGate({ children }) {
     if (message) return setError(message);
     persist(step === 7 ? { ...draft, complete: true } : { ...draft, step: step + 1 });
   }
+  return <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, paddingHorizontal: layout.inset }}>
+      <View style={{ minHeight: 60, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Label style={{ fontSize: 22, fontWeight: '800' }}>ASCEND</Label>
+        {step > 0 && <Action onPress={() => persist({ ...draft, step: step - 1 })}><Label>Back</Label></Action>}
+      </View>
+      <ScrollView key={step} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 16 }}>
+        <Label heading>MAKE IT YOURS</Label>
+        <Label style={{ color: colors.secondary }}>Step {step + 1} of 8 · {titles[step]}</Label>
+        <View style={{ height: 4, backgroundColor: colors.line, marginVertical: 12 }}>
+          <View style={{ height: 4, width: ((step + 1) * 12.5) + '%', backgroundColor: colors.accent }} />
+        </View>
+        <SetupFields {...{ step, draft, change, persist }} />
+      </ScrollView>
+      {!!error && <Label accessibilityRole="alert" style={{ paddingVertical: 8 }}>{error}</Label>}
+      <Action onPress={advance} style={{ minHeight: layout.buttonHeight, backgroundColor: '#6D28D9', alignItems: 'center',
+        borderRadius: layout.radius, marginVertical: 12 }}>
+        <Label style={{ color: 'white', fontWeight: '700' }}>{step === 7 ? 'Finish setup' : 'Continue'}</Label>
+      </Action>
+    </KeyboardAvoidingView>
+  </SafeAreaView>;
+}
+
+export function SetupFields({ step, draft, change, persist, profile }) {
+  const { colors } = useTheme();
   function numeric(key, title, decimal = false) {
     return <Field title={title} value={draft[key]} keyboardType={decimal ? 'decimal-pad' : 'number-pad'}
       onChangeText={value => change({ [key]: value.replace(',', '.') })} />;
@@ -73,8 +100,8 @@ export default function OnboardingGate({ children }) {
   let content;
   switch (step) {
     case 0: content = <>
-      <Label heading style={{ fontSize: 20 }}>Welcome to ASCEND</Label>
-      <Label>Set up your training on this device. These details are optional.</Label>
+      {!profile && <Label heading style={{ fontSize: 20 }}>Welcome to ASCEND</Label>}
+      {!profile && <Label>Set up your training on this device. These details are optional.</Label>}
       {numeric('age', 'Age (years)')}{numeric('height', 'Height (cm)', true)}{numeric('weight', 'Weight (kg)', true)}
     </>; break;
     case 1: content = <>
@@ -87,9 +114,9 @@ export default function OnboardingGate({ children }) {
       <Choices title="Training history (optional)" options={history} selected={draft.history} onSelect={value => change({ history: value })} />
       <Label>Use comfortable estimates from past sessions. You can leave these blank.</Label>
       {numeric('pushups', 'Push-ups (reps)')}{numeric('squats', 'Squats (reps)')}{numeric('plank', 'Plank (seconds)')}
-      <Action onPress={() => persist({ ...draft, history: '', pushups: '', squats: '', plank: '', step: 3 })}>
+      {!profile && <Action onPress={() => persist({ ...draft, history: '', pushups: '', squats: '', plank: '', step: 3 })}>
         <Label>Skip assessment · start gently</Label>
-      </Action>
+      </Action>}
     </>; break;
     case 3: content = multi('equipment', 'What do you train with?', equipment); break;
     case 4: content = multi('days', 'Which days work for you?', days); break;
@@ -104,25 +131,5 @@ export default function OnboardingGate({ children }) {
         .map((line, i) => <Label key={i} style={{ paddingVertical: 12, borderBottomWidth: 1, borderColor: colors.line }}>{line}</Label>)}
     </>; break;
   }
-  return <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }}>
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, paddingHorizontal: layout.inset }}>
-      <View style={{ minHeight: 60, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Label style={{ fontSize: 22, fontWeight: '800' }}>ASCEND</Label>
-        {step > 0 && <Action onPress={() => persist({ ...draft, step: step - 1 })}><Label>Back</Label></Action>}
-      </View>
-      <ScrollView key={step} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 16 }}>
-        <Label heading>MAKE IT YOURS</Label>
-        <Label style={{ color: colors.secondary }}>Step {step + 1} of 8 · {titles[step]}</Label>
-        <View style={{ height: 4, backgroundColor: colors.line, marginVertical: 12 }}>
-          <View style={{ height: 4, width: ((step + 1) * 12.5) + '%', backgroundColor: colors.accent }} />
-        </View>
-        {content}
-      </ScrollView>
-      {!!error && <Label accessibilityRole="alert" style={{ paddingVertical: 8 }}>{error}</Label>}
-      <Action onPress={advance} style={{ minHeight: layout.buttonHeight, backgroundColor: '#6D28D9', alignItems: 'center',
-        borderRadius: layout.radius, marginVertical: 12 }}>
-        <Label style={{ color: 'white', fontWeight: '700' }}>{step === 7 ? 'Finish setup' : 'Continue'}</Label>
-      </Action>
-    </KeyboardAvoidingView>
-  </SafeAreaView>;
+  return content;
 }

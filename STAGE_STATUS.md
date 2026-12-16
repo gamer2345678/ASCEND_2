@@ -46,4 +46,18 @@ Progress reads saved Stage 05 result files on this device. Local Monday-based we
 
 Exercise trends use best single-set reps, load and seconds separately. Records span all completed history. Muscle coverage counts positive sets by primary muscle. The calendar opens dated session lists with set and feedback details.
 
-All 26 tests passed in the default and America/New_York time zones. Verified both SDK 58 production exports. On a phone, save a session, reopen Progress, compare Week and Month, select a marked date and inspect the set details. Physical-device review, rating and explicit approval are pending. Final visual design remains deferred.
+All 26 tests passed in the default and America/New_York time zones. Verified both SDK 58 production exports. On a phone, save a session, reopen Progress, compare Week and Month, select a marked date and inspect the set details. Stage 06 was approved for functional progression only and merged into main at d0275e1.
+
+### Redesign follow-up
+
+The user reported an issue selecting dates in the Progress calendar. Reproduce it on the phone during the redesign. Check tap targets, selected-date visibility, toggling a date and matching session lists in Week and Month. The cause remains unverified.
+
+## Stage 07 review
+
+Profile edits the existing local onboarding record, including personal details, experience, goals, training days, duration, equipment and notes. Appearance persists immediately. Save preferences applies other changes. The reminder switch stores intent only. Notification delivery and account sync are unavailable.
+
+Home uses saved training days and weekly completed sessions. Sample workouts alternate by selected day within each week. Duration is a preference, and limitations are notes for review. Neither changes prescribed exercises automatically. The library defaults to My equipment and plan rows flag equipment mismatches. Workout guidance controls exercise descriptions. Reduce tab motion works alongside the system preference.
+
+On SDK 58, open the Home avatar, change goals, equipment and days, save, then relaunch. Check Home, the library filter and guidance during a workout. Physical-device review, rating and explicit approval are pending. Final visual redesign is deferred.
+
+Verification: all 29 frontend tests passed. Both SDK 58 production exports completed and the iOS and Android bundle files were verified.

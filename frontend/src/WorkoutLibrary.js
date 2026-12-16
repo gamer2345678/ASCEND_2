@@ -1,3 +1,5 @@
+import { usePreferences } from './Preferences';
+import { equipment as equipmentNames } from './onboarding.mjs';
 import { useState } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
 import { Action, Label, useTheme } from './foundation';
@@ -30,14 +32,17 @@ export default function WorkoutLibrary({ open }) {
   const { colors } = useTheme();
   const [query, setQuery] = useState('');
   const [muscle, setMuscle] = useState('');
-  const [equipment, setEquipment] = useState('');
-  const matches = searchExercises(query, muscle, equipment);
+  const { saved } = usePreferences();
+  const [equipment, setEquipment] = useState('My equipment');
+  const matches = equipment === 'My equipment'
+    ? searchExercises(query, muscle, '').filter(item => saved.equipment.some(id => equipmentNames[id] === item.equipment))
+    : searchExercises(query, muscle, equipment);
   return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 16 }}>
     <TextInput accessibilityLabel="Search exercises" placeholder="Search exercises" placeholderTextColor={colors.secondary}
       style={{ minHeight: 48, color: colors.text, borderBottomWidth: 1, borderColor: colors.line }}
       value={query} onChangeText={setQuery} />
     <Options title="Muscle" values={['', ...new Set(exercises.map(e => e.muscle))]} selected={muscle} choose={setMuscle} />
-    <Options title="Equipment" values={['', ...new Set(exercises.map(e => e.equipment))]} selected={equipment} choose={setEquipment} />
+    <Options title="Equipment" values={['', 'My equipment', ...new Set(exercises.map(e => e.equipment))]} selected={equipment} choose={setEquipment} />
     {matches.map(item => <Action key={item.id} onPress={() => open(item)} style={{ minHeight: 56, borderBottomWidth: 1, borderColor: colors.line }}>
       <Label>{item.name}</Label><Label style={{ fontSize: 13, color: colors.secondary }}>{item.muscle} · {item.equipment}</Label>
     </Action>)}

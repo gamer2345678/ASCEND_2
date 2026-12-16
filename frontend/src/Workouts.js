@@ -1,3 +1,5 @@
+import { equipment } from './onboarding.mjs';
+import { usePreferences } from './Preferences';
 import { useState } from 'react';
 import { Modal, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -41,6 +43,7 @@ function Editor({ workout, index, entry, save }) {
 
 function Plan({ workout, selectWorkout, details, begin }) {
   const { colors } = useTheme();
+  const { saved } = usePreferences();
   const [slots, setSlots] = useState(() => {
     try {
       return preparedSlots(workout);
@@ -70,6 +73,8 @@ function Plan({ workout, selectWorkout, details, begin }) {
         else details(byId[entry.exerciseId]);
       }}>
       <Label>{byId[entry.exerciseId].name}   {targets(entry)}</Label>
+      {!saved.equipment.some(id => equipment[id] === byId[entry.exerciseId].equipment) &&
+        <Label style={{ color: colors.secondary }}>Outside your equipment · {byId[entry.exerciseId].equipment}</Label>}
       {editable && <Label style={{ color: colors.accent, fontSize: 13 }}>Edit exercise or targets</Label>}
     </Action>);
   }
@@ -81,6 +86,8 @@ function Plan({ workout, selectWorkout, details, begin }) {
     <ScrollView>
       <Options title="Workout" values={workouts.map(w => w.name)} selected={workout.name}
         choose={name => selectWorkout(workouts.find(w => w.name === name))} />
+      <Label>Preferred duration · {saved.minutes} min</Label>
+      {!!saved.notes && <Label>Your training notes · {saved.notes}</Label>}
       {rows(false)}
     </ScrollView>
     <Action onPress={() => setPreview(true)} style={{ backgroundColor: '#6D28D9', alignItems: 'center', minHeight: layout.buttonHeight, borderRadius: layout.radius, marginVertical: 12 }}>

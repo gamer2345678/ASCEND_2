@@ -1,3 +1,4 @@
+import { usePreferences } from './Preferences';
 import { useEffect, useState } from 'react';
 import { Alert, BackHandler, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -48,6 +49,7 @@ function SetControls({ s, act, timed, remaining }) {
 
 export default function ActiveWorkout({ session: s, act, done }) {
   const { colors } = useTheme();
+  const { saved } = usePreferences();
   const [now, setNow] = useState(Date.now);
   const remaining = secondsLeft(s, Math.max(now, Date.now()));
   const summary = s.phase === 'summary';
@@ -93,6 +95,7 @@ export default function ActiveWorkout({ session: s, act, done }) {
           <View style={{ padding: 20, backgroundColor: colors.surface, borderRadius: 12 }}>
             <Label>Start / finish demonstration pending review</Label>
           </View>
+          {saved.guidance && <Label>{exercise.description}</Label>}
           <Label>Target · {slot.target} {exercise.unit}</Label>
         </>}
         {remaining !== null && <Label heading>{remaining} s{s.paused ? ' · paused' : ''}</Label>}

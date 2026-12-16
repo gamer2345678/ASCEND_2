@@ -1,3 +1,4 @@
+import { usePreferences } from '../src/Preferences';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, PanResponder, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -23,7 +24,8 @@ function FoundationTabs({ begin, completedId }) {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const [index, setIndex] = useState(0);
-  const [reduce, setReduce] = useState(true);
+  const [systemReduce, setReduce] = useState(true);
+  const reduce = systemReduce || usePreferences().saved.reduceMotion;
   const position = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     let mounted = true;

@@ -6,6 +6,7 @@ export const days = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thu
 export const history = { new: 'New to training', returning: 'Returning to training', regular: 'Training regularly' };
 export const titles = ['Welcome', 'Goals', 'Ability', 'Equipment', 'Training days', 'Session length', 'Preferences', 'Plan preview'];
 export const blank = {
+  displayName: '', guidance: true, reminders: false, reduceMotion: false,
   version: 1, step: 0, complete: false, age: '', height: '', weight: '', primary: '', secondary: '',
   history: '', pushups: '', squats: '', plank: '', equipment: ['bodyweight'], days: [], minutes: '', notes: '',
 };
@@ -45,6 +46,9 @@ export function restore(data) {
   const draft = { ...blank, step: data.step };
   for (const key of Object.keys(blank)) {
     if (typeof blank[key] === 'string' && typeof data[key] === 'string') draft[key] = data[key];
+  }
+  for (const key of ['guidance', 'reminders', 'reduceMotion']) {
+    if (typeof data[key] === 'boolean') draft[key] = data[key];
   }
   for (const [key, choices] of [['equipment', equipment], ['days', days]]) {
     draft[key] = Object.keys(choices).filter(id => Array.isArray(data[key]) && data[key].includes(id));

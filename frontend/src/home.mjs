@@ -41,3 +41,19 @@ export function insight(snapshot) {
     default: return snapshot.completedIds.length ? 'Keep your next planned training day in view.' : 'Start with a comfortable pace for your first session.';
   }
 }
+
+// Training days determine the next available slot. Workout contents stay fixed.
+export function scheduledHome(preferences, date, results) {
+  const today = (date.getDay() + 6) % 7;
+  const week = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+  const names = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const selected = week.filter(id => preferences.days.includes(id));
+  const planned = index => selected.indexOf(week[index]) % 2 === 0 ? upper : lower;
+  const workout = selected.includes(week[today]) ? planned(today) : null;
+  let next = (today + 1) % 7;
+  while (selected.length && !selected.includes(week[next])) next = (next + 1) % 7;
+  const completedIds = results.map(s => new Date(s.ended).toDateString() === date.toDateString() &&
+    s.workoutId === workout?.id ? workout.id : s.id);
+  return { weekday: names[today], today: workout, target: selected.length, completedIds,
+    next: { weekday: names[next], workout: planned(next) }, offline: false, activeId: null };
+}

@@ -1,3 +1,4 @@
+import { PreferencesProvider } from '../src/Preferences';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ThemeProvider, useTheme } from '../src/foundation';
@@ -11,5 +12,5 @@ function Navigation() {
 }
 
 export default function RootLayout() {
-  return <ThemeProvider><Navigation /></ThemeProvider>;
+  return <ThemeProvider><PreferencesProvider><Navigation /></PreferencesProvider></ThemeProvider>;
 }
