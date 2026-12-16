@@ -14,6 +14,12 @@ Migrated Stage 01 to Expo SDK 58 for the user's iPhone. Clean installation, SDK 
 
 Eight-step onboarding is implemented on stage-02-onboarding. Moving between steps saves a versioned local draft. Finishing saves completion and opens the approved tabs. Optional assessment can be skipped for a gentle starting outline.
 
-Eight frontend tests passed, and Android and iOS production exports succeeded on SDK 58. Physical phone review, rating and approval are pending. Check an invalid entry, resume after advancing and relaunching, skip assessment, select multiple equipment options, finish setup, then reopen to verify the tabs appear.
+Eight frontend tests passed, and Android and iOS production exports succeeded on SDK 58. Stage 02 was explicitly approved for functional progression and fast-forwarded into main at d3ed728. Visual refinement is deferred until after Stage 07.
 
-Stages 03–07 are pending.
+## Stage 03 review
+
+Home uses a labelled local sample plan. Start and Resume share an in-memory sample session. Onboarding and appearance retain their existing local persistence. The avatar opens Profile with appearance settings.
+
+For device review, run Expo Go SDK 58 from stage-03-home. Finish onboarding if needed. Check Start workout, Back to Home, Resume workout, the avatar, appearance selection and tab swipes. To preview other fixtures, set EXPO_PUBLIC_HOME_SCENARIO before starting Metro to new (default), scheduled, rest, active, completed, offline or error. Retry on the error fixture loads the new-user sample.
+
+Twelve frontend tests passed. Android and iOS production exports succeeded. Physical-device review, rating and explicit Stage 03 approval are pending.

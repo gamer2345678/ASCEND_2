@@ -2,29 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, PanResponder, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Action, Label, layout, modes, useTheme } from '../src/foundation';
+import { Action, Label, layout, useTheme } from '../src/foundation';
 
+import Home from '../src/Home';
 import OnboardingGate from '../src/OnboardingGate';
 import { boundedPage, swipeDestination, tabs } from '../src/navigation.mjs';
 const icons = ['⌂', '≡', '▥'];
-const primary = '#6D28D9';
 
-function Appearance() {
-  const { colors, mode, select, error } = useTheme();
-  return <>
-    <Label heading>TRAIN WITH PURPOSE</Label>
-    <Label style={{ color: colors.secondary, marginTop: 4 }}>Your training. Your pace.</Label>
-    <Label heading style={{ fontSize: 24, marginVertical: layout.gap }}>Appearance</Label>
-    <View accessibilityRole="radiogroup">
-      {modes.map(option => <Action key={option} accessibilityRole="radio" accessibilityState={{ checked: mode === option }}
-        onPress={() => select(option)} style={{ minHeight: 64, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, borderColor: colors.line }}>
-        <Label style={{ fontWeight: mode === option ? '700' : '400' }}>{option}</Label>
-        {mode === option && <Label accessible={false} style={{ color: colors.accent }}>✓</Label>}
-      </Action>)}
-    </View>
-    {!!error && <Label accessibilityRole="alert">{error}</Label>}
-  </>;
-}
 
 export default function Foundation() {
   return <OnboardingGate><FoundationTabs /></OnboardingGate>;
@@ -69,12 +53,8 @@ function FoundationTabs() {
       <Animated.View style={{ flex: 1, width: width * tabs.length, flexDirection: 'row', transform: [{ translateX: Animated.multiply(position, -width) }] }}>
         {tabs.map((name, i) => <View key={name} accessibilityElementsHidden={index !== i} importantForAccessibility={index === i ? 'auto' : 'no-hide-descendants'}
           style={{ width, paddingHorizontal: layout.inset }}>
-          <ScrollView contentContainerStyle={{ paddingVertical: 12 }}>
-            {i === 0 ? <Appearance /> : <Label heading>{name.toUpperCase()}</Label>}
-          </ScrollView>
-          {i === 0 && <Action onPress={() => go(1)} style={{ minHeight: layout.buttonHeight, marginVertical: 16, borderRadius: layout.radius, alignItems: 'center', backgroundColor: primary }}>
-            <Label style={{ color: '#FFFFFF', fontWeight: '700' }}>Continue</Label>
-          </Action>}
+          {i === 0 ? <Home openWorkouts={() => go(1)} openProgress={() => go(2)} /> :
+            <ScrollView contentContainerStyle={{ paddingVertical: 12 }}><Label heading>{name.toUpperCase()}</Label></ScrollView>}
         </View>)}
       </Animated.View>
     </View>
