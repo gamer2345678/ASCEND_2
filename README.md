@@ -5,7 +5,7 @@ An adaptive home workout application. This initial scaffold contains no workout 
 ## Project layout
 
 - `backend/` uses Java 21, Maven and Spring Boot. Under `src/main/java/com/ascend`, controllers handle HTTP, services hold business rules and repositories access PostgreSQL. Entities describe persisted data and DTOs describe HTTP payloads validated with Bean Validation. Each layer starts with package documentation only.
-- `frontend/app/` uses Expo SDK 55, React Native and JavaScript. Expo Router renders the index route through the root layout. The only screen displays the project name.
+- `frontend/app/` uses Expo SDK 58, React Native and JavaScript. Expo Router renders the index route through the root layout. Stage 01 includes appearance settings, a three-tab pager and profile navigation.
 
 ## PostgreSQL
 
@@ -53,6 +53,6 @@ npm ci
 npm start
 ```
 
-Scan the QR code with a matching SDK 55 version of Expo Go or launch a compatible Android emulator (press A) or iOS simulator (press I on macOS). The placeholder screen works independently of the backend.
+Scan the QR code with a matching SDK 58 version of Expo Go or launch a compatible Android emulator (press A) or iOS simulator (press I on macOS). Stage 01 works independently of the backend.
 
-Run `npm run build` to export Android and iOS JavaScript bundles and assets to `dist/`. Native binaries require separate platform toolchains. There is no frontend test suite yet. The npm override keeps React DOM, pulled in by Router dependencies, aligned with Expo's React version.
+Run `npm run build` to export Android and iOS JavaScript bundles and assets to `dist/`. Native binaries require separate platform toolchains. Run `npm test` for the Stage 01 navigation and theme tests. The npm override keeps React DOM, pulled in by Router dependencies, aligned with Expo's React version.
