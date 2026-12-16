@@ -28,4 +28,14 @@ Twelve frontend tests passed. Android and iOS production exports succeeded. Stag
 
 The Workouts tab has two sample workouts and eleven exercises, including mobility. The library combines name search, muscle and equipment filters. Exercise details use text placeholders pending media review. From a workout preview, choose an exercise to substitute a compatible movement or edit sets and reps or seconds. Saved preparation is local to each workout.
 
-All 16 frontend tests passed. Android and iOS production exports succeeded on Expo SDK 58. For phone review, filter the library, open an exercise, edit a workout target in Preview workout, save, and reopen the app to check persistence. Physical-device review, rating and approval are pending. Visual polish is deferred until after Stage 07.
+All 16 frontend tests passed. Android and iOS production exports succeeded on Expo SDK 58. For phone review, filter the library, open an exercise, edit a workout target in Preview workout, save, and reopen the app to check persistence. Stage 04 was approved for functional progression and fast-forwarded into main at 22c929a. Visual polish is deferred until after Stage 07.
+
+## Stage 05 review
+
+Home and the workout preview start a full-screen session using a snapshot of the prepared slots. Set completion records actual reps or timed seconds and optional weight. Skipping preserves earlier logged sets. Exit opens a partial summary. Completion feedback and pain reporting are saved separately in the local session result.
+
+Session transitions save to device storage. The prior checkpoint provides a fallback for an interrupted write. Rest and timed sets use wall-clock deadlines. Paused timers retain their remaining time across relaunch. Finishing a timed set requires confirmation even after its countdown reaches zero.
+
+Phone review: launch from a customized workout preview, log a corrected set, adjust rest, pause and reopen Expo Go. Resume, skip to a timed exercise, and finish it. Check both feedback inputs and Save and finish. Also try the Home start button and the confirmed early-exit path. Physical-device review and explicit approval are pending. Exercise media and final visual design remain deferred.
+
+Verification: all 21 frontend tests passed and both SDK 58 production exports completed.

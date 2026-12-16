@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Action, Label, layout, useTheme } from '../src/foundation';
 
 import Home from '../src/Home';
+import SessionGate from '../src/SessionGate';
 import Workouts from '../src/Workouts';
 import OnboardingGate from '../src/OnboardingGate';
 import { boundedPage, swipeDestination, tabs } from '../src/navigation.mjs';
@@ -12,10 +13,11 @@ const icons = ['⌂', '≡', '▥'];
 
 
 export default function Foundation() {
-  return <OnboardingGate><FoundationTabs /></OnboardingGate>;
+  return <OnboardingGate><SessionGate>{(begin, completedId) =>
+    <FoundationTabs begin={begin} completedId={completedId} />}</SessionGate></OnboardingGate>;
 }
 
-function FoundationTabs() {
+function FoundationTabs({ begin, completedId }) {
   const router = useRouter();
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
@@ -54,7 +56,7 @@ function FoundationTabs() {
       <Animated.View style={{ flex: 1, width: width * tabs.length, flexDirection: 'row', transform: [{ translateX: Animated.multiply(position, -width) }] }}>
         {tabs.map((name, i) => <View key={name} accessibilityElementsHidden={index !== i} importantForAccessibility={index === i ? 'auto' : 'no-hide-descendants'}
           style={{ width, paddingHorizontal: layout.inset }}>
-          {i === 0 ? <Home openWorkouts={() => go(1)} openProgress={() => go(2)} /> : i === 1 ? <Workouts /> :
+          {i === 0 ? <Home begin={begin} completedId={completedId} openWorkouts={() => go(1)} openProgress={() => go(2)} /> : i === 1 ? <Workouts begin={begin} /> :
             <ScrollView contentContainerStyle={{ paddingVertical: 12 }}><Label heading>{name.toUpperCase()}</Label></ScrollView>}
         </View>)}
       </Animated.View>

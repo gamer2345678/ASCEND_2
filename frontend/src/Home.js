@@ -1,20 +1,21 @@
 import { useEffect, useState } from 'react';
-import { Modal, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScrollView, View } from 'react-native';
 import { Action, Label, layout, useTheme } from './foundation';
-import { homeState, insight, readHome, startSession } from './home.mjs';
+import { homeState, insight, readHome } from './home.mjs';
 
 const labels = { ready: 'YOUR NEXT SESSION', active: 'IN PROGRESS', completed: 'SESSION COMPLETE', rest: 'RECOVERY' };
 
-export default function Home({ openProgress, openWorkouts }) {
+export default function Home({ openProgress, openWorkouts, begin, completedId }) {
   const { colors } = useTheme();
   const [snapshot, setSnapshot] = useState(null);
   const [error, setError] = useState(false);
-  const [showSession, setShowSession] = useState(false);
+
 
   function load(scenario) {
     try {
-      setSnapshot(readHome(scenario));
+      const sample = readHome(scenario);
+      setSnapshot(completedId && sample.today?.id === completedId && !sample.completedIds.includes(completedId)
+        ? { ...sample, completedIds: [...sample.completedIds, completedId] } : sample);
       setError(false);
     } catch { setError(true); }
   }
@@ -31,8 +32,7 @@ export default function Home({ openProgress, openWorkouts }) {
   function act() {
     if (state === 'completed') return openProgress();
     if (state === 'rest') return openWorkouts();
-    setSnapshot(startSession(snapshot));
-    setShowSession(true);
+    begin(today.id);
   }
   const row = { paddingVertical: 16, borderBottomWidth: 1, borderColor: colors.line };
   const button = { minHeight: layout.buttonHeight, marginVertical: 16, borderRadius: layout.radius,
@@ -53,13 +53,5 @@ export default function Home({ openProgress, openWorkouts }) {
       <Label style={{ marginTop: 16, color: colors.secondary }}>{insight(snapshot)}</Label>
     </ScrollView>
     <Action style={button} onPress={act}><Label style={{ color: '#FFFFFF', fontWeight: '700' }}>{cta}</Label></Action>
-    <Modal visible={showSession} onRequestClose={() => setShowSession(false)} transparent={false}>
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas, padding: layout.inset }}>
-        <Label heading>{today?.title}</Label>
-        <Label>Sample session started</Label>
-        <Label style={row}>{today?.minutes} min · {today?.exerciseCount} exercises</Label>
-        <Action onPress={() => setShowSession(false)} style={button}><Label style={{ color: '#FFFFFF' }}>Back to Home</Label></Action>
-      </SafeAreaView>
-    </Modal>
   </>;
 }

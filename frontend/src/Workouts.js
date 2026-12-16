@@ -1,14 +1,10 @@
 import { useState } from 'react';
 import { Modal, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { File, Paths } from 'expo-file-system';
+import { preparationFile, preparedSlots } from './sessionStorage';
 import { Action, Label, layout, useTheme } from './foundation';
 import WorkoutLibrary, { ExerciseDetails, Options } from './WorkoutLibrary';
-import { alternatives, byId, restoreSlots, targets, validSlot, workouts } from './workouts.mjs';
-
-function fileFor(workout) {
-  return new File(Paths.document, workout.id + '-preparation-v1.json');
-}
+import { alternatives, byId, targets, validSlot, workouts } from './workouts.mjs';
 
 function Editor({ workout, index, entry, save }) {
   const { colors } = useTheme();
@@ -43,12 +39,11 @@ function Editor({ workout, index, entry, save }) {
   </>;
 }
 
-function Plan({ workout, selectWorkout, details }) {
+function Plan({ workout, selectWorkout, details, begin }) {
   const { colors } = useTheme();
   const [slots, setSlots] = useState(() => {
     try {
-      const file = fileFor(workout);
-      return file.exists ? restoreSlots(workout, JSON.parse(file.textSync())) : workout.slots;
+      return preparedSlots(workout);
     } catch { return null; }
   });
   const [preview, setPreview] = useState(false);
@@ -57,7 +52,7 @@ function Plan({ workout, selectWorkout, details }) {
   function save(next) {
     const updated = slots.map((entry, i) => i === editing ? next : entry);
     try {
-      fileFor(workout).write(JSON.stringify(updated));
+      preparationFile(workout).write(JSON.stringify(updated));
       setSlots(updated);
       setEditing(null);
       setMessage('Preparation saved on this device.');
@@ -95,7 +90,8 @@ function Plan({ workout, selectWorkout, details }) {
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas, paddingHorizontal: layout.inset }}>
         <Action onPress={back}><Label>‹ {editing !== null ? 'Workout preview' : 'Plan'}</Label></Action>
         <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-          {editing === null ? <><Label heading>{workout.name}</Label><Label>Pre-workout preview</Label>{rows(true)}</> :
+          {editing === null ? <><Label heading>{workout.name}</Label><Label>Pre-workout preview</Label>{rows(true)}
+            <Action onPress={() => { setPreview(false); begin(workout.id, slots); }}><Label style={{ color: colors.accent }}>Start workout</Label></Action></> :
             <Editor workout={workout} index={editing} entry={slots[editing]} save={save} />}
           {!!message && <Label accessibilityLiveRegion="polite">{message}</Label>}
         </ScrollView>
@@ -104,7 +100,7 @@ function Plan({ workout, selectWorkout, details }) {
   </>;
 }
 
-export default function Workouts() {
+export default function Workouts({ begin }) {
   const { colors } = useTheme();
   const [section, setSection] = useState('Plan');
   const [workout, setWorkout] = useState(workouts[0]);
@@ -113,7 +109,7 @@ export default function Workouts() {
     <Label heading>YOUR TRAINING</Label>
     <Label style={{ color: colors.secondary }}>Sample catalogue</Label>
     <Options values={['Plan', 'Library']} selected={section} choose={setSection} />
-    {section === 'Plan' ? <Plan key={workout.id} workout={workout} selectWorkout={setWorkout} details={setDetail} /> :
+    {section === 'Plan' ? <Plan begin={begin} key={workout.id} workout={workout} selectWorkout={setWorkout} details={setDetail} /> :
       <WorkoutLibrary open={setDetail} />}
     <Modal visible={!!detail} onRequestClose={() => setDetail(null)}>
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas, paddingHorizontal: layout.inset }}>
