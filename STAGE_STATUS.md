@@ -22,4 +22,10 @@ Home uses a labelled local sample plan. Start and Resume share an in-memory samp
 
 For device review, run Expo Go SDK 58 from stage-03-home. Finish onboarding if needed. Check Start workout, Back to Home, Resume workout, the avatar, appearance selection and tab swipes. To preview other fixtures, set EXPO_PUBLIC_HOME_SCENARIO before starting Metro to new (default), scheduled, rest, active, completed, offline or error. Retry on the error fixture loads the new-user sample.
 
-Twelve frontend tests passed. Android and iOS production exports succeeded. Physical-device review, rating and explicit Stage 03 approval are pending.
+Twelve frontend tests passed. Android and iOS production exports succeeded. Stage 03 was explicitly approved for progression and fast-forwarded into main at 2f307d6.
+
+## Stage 04 review
+
+The Workouts tab has two sample workouts and eleven exercises, including mobility. The library combines name search, muscle and equipment filters. Exercise details use text placeholders pending media review. From a workout preview, choose an exercise to substitute a compatible movement or edit sets and reps or seconds. Saved preparation is local to each workout.
+
+All 16 frontend tests passed. Android and iOS production exports succeeded on Expo SDK 58. For phone review, filter the library, open an exercise, edit a workout target in Preview workout, save, and reopen the app to check persistence. Physical-device review, rating and approval are pending. Visual polish is deferred until after Stage 07.
