@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Action, Label, layout, modes, useTheme } from '../src/foundation';
 
+import OnboardingGate from '../src/OnboardingGate';
 import { boundedPage, swipeDestination, tabs } from '../src/navigation.mjs';
 const icons = ['⌂', '≡', '▥'];
 const primary = '#6D28D9';
@@ -26,6 +27,10 @@ function Appearance() {
 }
 
 export default function Foundation() {
+  return <OnboardingGate><FoundationTabs /></OnboardingGate>;
+}
+
+function FoundationTabs() {
   const router = useRouter();
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
