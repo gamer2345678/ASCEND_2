@@ -1,3 +1,3 @@
-# ASCEND V2
-
-An adaptive home workout application.
+# ASCEND V2 design package
+Extract this folder into ASCEND_2 repository root (merge AGENTS.md carefully if one exists). Commit the files once. Tell Codex: “Read AGENTS.md, DESIGN_SYSTEM.md, IMPLEMENTATION.md and STAGE_STATUS.md. Implement stage 01 only, then stop for my rating.”
+The 14 PNGs are original programmatically drawn draft UI references, not final production screenshots. They cover one representative state per stage per theme; the written requirements cover additional states. No actual exercise media is included or verified. The exercise pose area is deliberately a placeholder. Exact typography uses a local approximation in the references. All figures are illustrative. No third-party app screenshots or fonts are bundled.
