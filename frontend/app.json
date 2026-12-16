@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "name": "ASCEND V2",
+    "slug": "ascend-v2",
+    "scheme": "ascend-v2",
+    "userInterfaceStyle": "automatic",
+    "plugins": ["expo-router"]
+  }
+}

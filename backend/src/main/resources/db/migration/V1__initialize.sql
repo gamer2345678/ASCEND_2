@@ -1,0 +1,1 @@
+-- Establish Flyway history without creating any application tables.
