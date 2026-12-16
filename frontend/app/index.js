@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, PanResponder, ScrollView, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, PanResponder, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Action, Label, layout, useTheme } from '../src/foundation';
 
 import Home from '../src/Home';
+import Progress from '../src/Progress';
 import SessionGate from '../src/SessionGate';
 import Workouts from '../src/Workouts';
 import OnboardingGate from '../src/OnboardingGate';
@@ -57,7 +58,7 @@ function FoundationTabs({ begin, completedId }) {
         {tabs.map((name, i) => <View key={name} accessibilityElementsHidden={index !== i} importantForAccessibility={index === i ? 'auto' : 'no-hide-descendants'}
           style={{ width, paddingHorizontal: layout.inset }}>
           {i === 0 ? <Home begin={begin} completedId={completedId} openWorkouts={() => go(1)} openProgress={() => go(2)} /> : i === 1 ? <Workouts begin={begin} /> :
-            <ScrollView contentContainerStyle={{ paddingVertical: 12 }}><Label heading>{name.toUpperCase()}</Label></ScrollView>}
+            <Progress visible={index === 2} />}
         </View>)}
       </Animated.View>
     </View>

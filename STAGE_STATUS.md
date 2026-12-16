@@ -36,6 +36,14 @@ Home and the workout preview start a full-screen session using a snapshot of the
 
 Session transitions save to device storage. The prior checkpoint provides a fallback for an interrupted write. Rest and timed sets use wall-clock deadlines. Paused timers retain their remaining time across relaunch. Finishing a timed set requires confirmation even after its countdown reaches zero.
 
-Phone review: launch from a customized workout preview, log a corrected set, adjust rest, pause and reopen Expo Go. Resume, skip to a timed exercise, and finish it. Check both feedback inputs and Save and finish. Also try the Home start button and the confirmed early-exit path. Physical-device review and explicit approval are pending. Exercise media and final visual design remain deferred.
+Phone review: launch from a customized workout preview, log a corrected set, adjust rest, pause and reopen Expo Go. Resume, skip to a timed exercise, and finish it. Check both feedback inputs and Save and finish. Also try the Home start button and the confirmed early-exit path. Stage 05 was approved for functional progression only and merged into main at abab43e. Exercise media and final visual design remain deferred.
 
 Verification: all 21 frontend tests passed and both SDK 58 production exports completed.
+
+## Stage 06 review
+
+Progress reads saved Stage 05 result files on this device. Local Monday-based weeks and calendar months group sessions by finish date. History includes early exits. Metrics count finished workouts with at least one positive set. Duration includes rest, subtracts newly recorded pauses and uses elapsed time for older results. Consistency counts training days among elapsed days in the period. Streak is the longest consecutive run in that period.
+
+Exercise trends use best single-set reps, load and seconds separately. Records span all completed history. Muscle coverage counts positive sets by primary muscle. The calendar opens dated session lists with set and feedback details.
+
+All 26 tests passed in the default and America/New_York time zones. Verified both SDK 58 production exports. On a phone, save a session, reopen Progress, compare Week and Month, select a marked date and inspect the set details. Physical-device review, rating and explicit approval are pending. Final visual design remains deferred.

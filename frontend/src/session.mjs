@@ -3,14 +3,17 @@ import { byId } from './workouts.mjs';
 export function newSession(workout, slots, now) {
   return { version: 1, id: workout.id + '-' + now, workoutId: workout.id, title: workout.name,
     slots: slots.map(slot => ({ ...slot })), index: 0, set: 1, phase: 'work', paused: false,
-    deadline: null, remaining: null, rest: 60, log: [], skipped: [], started: now,
+    deadline: null, remaining: null, rest: 60, log: [], skipped: [], started: now, pausedMs: 0,
     ended: null, reason: null, difficulty: null, pain: false };
 }
 export function secondsLeft(s, now) {
   return s.deadline === null ? s.remaining : Math.max(0, Math.ceil((s.deadline - now) / 1000));
 }
+function pauseTotal(s, now) {
+  return (s.pausedMs ?? 0) + (s.pausedAt == null ? 0 : Math.max(0, now - s.pausedAt));
+}
 function finish(s, now, reason) {
-  return { ...s, phase: 'summary', paused: false, deadline: null, remaining: null, ended: now, reason };
+  return { ...s, phase: 'summary', pausedMs: pauseTotal(s, now), pausedAt: null, paused: false, deadline: null, remaining: null, ended: now, reason };
 }
 function ready(s) {
   return { ...s, phase: 'work', deadline: null, remaining: null };
@@ -27,9 +30,9 @@ export function advance(s, action, now) {
   }
   if (action.type === 'exit') return finish(s, now, 'ended early');
   if (action.type === 'pause' && !s.paused)
-    return { ...s, paused: true, remaining: secondsLeft(s, now), deadline: null };
+    return { ...s, paused: true, pausedAt: now, remaining: secondsLeft(s, now), deadline: null };
   if (action.type === 'resume' && s.paused)
-    return { ...s, paused: false, deadline: s.remaining === null ? null : now + s.remaining * 1000, remaining: null };
+    return { ...s, paused: false, pausedMs: pauseTotal(s, now), pausedAt: null, deadline: s.remaining === null ? null : now + s.remaining * 1000, remaining: null };
   if (s.paused) return s;
   if (action.type === 'adjust' && [-15,15].includes(action.delta)) {
     const rest = Math.min(300, Math.max(0, s.rest + action.delta));
